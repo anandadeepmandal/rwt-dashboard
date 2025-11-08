@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>RWT Executive Insight Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --rwt-blue: #005eb8;
+      --rwt-light: #e8f2fb;
+      --rwt-green: #007f3b;
+      --danger: #d4351c;
+      --amber: #ffbf47;
+      --bg: #f4f5f7;
+      --card-bg: #ffffff;
+      --text: #233044;
+      --muted: #5f6b7a;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+    }
+    header {
+      background: var(--rwt-blue);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand h1 {
+      font-size: 1.1rem;
+      margin: 0;
+      font-weight: 600;
+    }
+    .top-controls {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    select, .pill, button {
+      border: none;
+      outline: none;
+      border-radius: 999px;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.75rem;
+    }
+    select {
+      background: #fff;
+      color: #000;
+      cursor: pointer;
+    }
+    .pill {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-weight: 500;
+    }
+    .status-pill {
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .status-green { background: #008a1e; }
+    .status-amber { background: #e59500; }
+    .status-red { background: #c40000; }
+
+    main {
+      padding: 1.25rem 1.5rem 3rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1.25rem;
+    }
+    .section-title {
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+    /* Row layouts */
+    .row-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem 0.85rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+      position: relative;
+      min-height: 110px;
+    }
+    .card small {
+      color: var(--muted);
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 0.7rem;
+    }
+    .metric-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .metric-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+    .metric-sub {
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+    .badge {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.7rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.6rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .badge-green { background: #008a1e; }
+    .badge-red { background: #c40000; }
+    .badge-amber { background: #f0ad4e; }
+
+    /* 2 column panels */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1rem;
+    }
+    .panel-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+    }
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.45rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .list-row strong {
+      color: var(--text);
+    }
+
+    /* Simple chart placeholder */
+    .chart-placeholder {
+      background: repeating-linear-gradient(135deg, #eef3f8, #eef3f8 6px, #ffffff 6px, #ffffff 12px);
+      border-radius: 12px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      color: #708090;
+    }
+
+    /* Responsive */
+    @media (max-width: 1000px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 700px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .top-controls {
+        padding-bottom: 0.5rem;
+      }
+    }
+
+    .info-button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .mini-link {
+      font-size: 0.65rem;
+      color: var(--rwt-blue);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div style="width:34px;height:34px;border-radius:50%;background:#fff1;border:2px solid #fff3;"></div>
+      <div>
+        <h1>Royal Wolverhampton NHS Trust</h1>
+        <div style="font-size:0.65rem;opacity:0.85;">Executive Insight Dashboard</div>
+      </div>
+    </div>
+    <div class="top-controls">
+      <select id="siteFilter">
+        <option value="all">All sites</option>
+        <option value="new-cross">New Cross Hospital</option>
+        <option value="cannock">Cannock Chase Hospital</option>
+        <option value="west-park">West Park Hospital</option>
+        <option value="community">Community Services</option>
+      </select>
+      <select id="periodFilter">
+        <option value="today">Today</option>
+        <option value="7d">Last 7 days</option>
+        <option value="mtd">Month to date</option>
+      </select>
+      <div id="trustStatus" class="status-pill status-amber">
+        <span style="font-size:0.6rem;">TRUST STATUS</span> Amber
+      </div>
+      <div class="pill" id="timestamp"></div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+    <!-- Row 1: Operational Pulse -->
+    <section>
+      <div class="section-title">
+        <span>Today's Operational Pulse</span>
+        <small style="color:var(--muted);">Key operational metrics — ED, beds, staffing</small>
+      </div>
+      <div class="row-cards" id="pulseRow">
+        <!-- Cards injected by JS -->
+      </div>
+    </section>
+
+    <!-- Row 2: Quality & Safety -->
+    <section>
+      <div class="section-title">
+        <span>Quality & Safety Snapshot</span>
+        <button class="info-button" onclick="alert('Incidents, SIs, harms and IPC position vs tolerance for current period.')">i</button>
+      </div>
+      <div class="row-cards">
+        <div class="card">
+          <div class="metric-title">Incidents (last 7 days)</div>
+          <div class="metric-value" id="incidentsCount">34</div>
+          <div class="metric-sub">8 medication · 5 falls · 2 pressure ulcers</div>
+          <span class="badge badge-amber">attention</span>
+        </div>
+        <div class="card">
+          <div class="metric-title">Serious Incidents (open)</div>
+          <div class="metric-value" id="siOpen">6</div>
+          <div class="metric-sub">2 overdue for closure</div>
+          <span class="badge badge-red">overdue</span>
+        </div>
+        <div class="card">
+          <div class="metric-title">Infection control</div>
+          <div class="metric-value" id="ipcStatus">3</div>
+          <div class="metric-sub">C. diff: 1 · MRSA: 0 · Outbreaks: 2</div>
+          <span class="badge badge-amber">IPC</span>
+        </div>
+        <div class="card">
+          <div class="metric-title">Complaints & FFT</div>
+          <div class="metric-value" id="fftPos">92%</div>
+          <div class="metric-sub">Complaints this month: 11</div>
+          <span class="badge badge-green">good</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 3: Flow & Capacity -->
+    <section>
+      <div class="section-title">
+        <span>Flow & Capacity</span>
+        <small style="color:var(--muted);">Discharge, MFFD, stranded patients, PTL</small>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="panel-title">Beds & Discharge</div>
+          <div class="list-row">
+            <span>Total beds occupied</span>
+            <strong id="bedsOccupied">628 / 650</strong>
+          </div>
+          <div class="list-row">
+            <span>Medically fit for discharge (MFFD)</span>
+            <strong id="mffd">74</strong>
+          </div>
+          <div class="list-row">
+            <span>Discharges today vs plan</span>
+            <strong id="disch">31 / 45</strong>
+          </div>
+          <div class="list-row">
+            <span>Stranded 7+ / 21+ days</span>
+            <strong id="stranded">94 / 27</strong>
+          </div>
+          <a href="#" class="mini-link" onclick="alert('Would open divisional bed view')">View by division →</a>
+        </div>
+        <div class="card">
+          <div class="panel-title">Elective & Diagnostics</div>
+          <div class="list-row">
+            <span>PTL (incomplete RTT)</span>
+            <strong id="ptl">14,230</strong>
+          </div>
+          <div class="list-row">
+            <span>65+ week waiters</span>
+            <strong id="wait65">87</strong>
+          </div>
+          <div class="list-row">
+            <span>6-week diagnostic standard</span>
+            <strong id="diag">91%</strong>
+          </div>
+          <div class="chart-placeholder">PTL trend (placeholder)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 4: Finance, Workforce, Experience -->
+    <section>
+      <div class="section-title">
+        <span>Finance, Workforce & Patient Voice</span>
+        <small style="color:var(--muted);">Run rate, agency spend, sickness, FFT</small>
+      </div>
+      <div class="row-cards">
+        <div class="card">
+          <div class="metric-title">Finance (MTD)</div>
+          <div class="metric-value" id="financeRun">£-420k</div>
+          <div class="metric-sub">Run rate over plan · CIP delivery: 82%</div>
+          <span class="badge badge-amber">watch</span>
+        </div>
+        <div class="card">
+          <div class="metric-title">Workforce</div>
+          <div class="metric-value" id="sickness">4.2%</div>
+          <div class="metric-sub">Vacancy: 7.8% · Agency: 6.1% of pay</div>
+          <span class="badge badge-red">high</span>
+        </div>
+        <div class="card">
+          <div class="metric-title">Patient Experience</div>
+          <div class="metric-value" id="px">FFT 92%</div>
+          <div class="metric-sub">Top theme: communication on discharge</div>
+          <span class="badge badge-green">positive</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Dummy data store – in real version, fetch from API and re-render
+    const dataBySite = {
+      all: {
+        pulse: [
+          { title: "ED 4-hour performance", value: "83%", target: "95%", status: "red", note: "High attendances" },
+          { title: "Ambulance handovers >60m", value: "11", target: "<= 0", status: "amber", note: "3 over 90m" },
+          { title: "Beds occupied", value: "628 / 650", target: "≤ 95%", status: "amber", note: "Escalation open" },
+          { title: "Theatre utilisation (elective)", value: "78%", target: "85%", status: "amber", note: "2 lists cancelled" },
+          { title: "Staffing fill rate (RN)", value: "94%", target: "95%", status: "green", note: "Bank supporting" }
+        ]
+      },
+      "new-cross": {
+        pulse: [
+          { title: "ED 4-hour performance", value: "81%", target: "95%", status: "red", note: "Majors pressure" },
+          { title: "Ambulance handovers >60m", value: "9", target: "<= 0", status: "amber", note: "2 over 90m" },
+          { title: "Beds occupied", value: "515 / 530", target: "≤ 95%", status: "amber", note: "Surgical beds full" },
+          { title: "Theatre utilisation (elective)", value: "80%", target: "85%", status: "amber", note: "Staffing issues" },
+          { title: "Staffing fill rate (RN)", value: "92%", target: "95%", status: "amber", note: "NICU short" }
+        ]
+      },
+      "cannock": {
+        pulse: [
+          { title: "Day case throughput", value: "91%", target: "90%", status: "green", note: "On plan" },
+          { title: "Outpatient utilisation", value: "88%", target: "90%", status: "amber", note: "Some DNAs" },
+          { title: "Beds occupied", value: "74 / 85", target: "≤ 95%", status: "green", note: "Capacity available" }
+        ]
+      },
+      "west-park": {
+        pulse: [
+          { title: "Rehab bed occupancy", value: "62 / 68", target: "≤ 95%", status: "green", note: "Stable" },
+          { title: "Incidents (week)", value: "2", target: "-", status: "green", note: "No harms" }
+        ]
+      },
+      "community": {
+        pulse: [
+          { title: "DN visits completed", value: "96%", target: "95%", status: "green", note: "On plan" },
+          { title: "Virtual ward pts", value: "23", target: "25", status: "amber", note: "Slightly under" }
+        ]
+      }
+    };
+
+    function renderPulse(siteKey) {
+      const container = document.getElementById("pulseRow");
+      container.innerHTML = "";
+      const metrics = (dataBySite[siteKey] || dataBySite["all"]).pulse;
+      metrics.forEach(m => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const badgeClass =
+          m.status === "green" ? "badge-green" :
+          m.status === "red" ? "badge-red" : "badge-amber";
+        card.innerHTML = `
+          <div class="metric-title">${m.title}</div>
+          <div class="metric-value">${m.value}</div>
+          <div class="metric-sub">${m.note || ""}</div>
+          <span class="badge ${badgeClass}">${m.status}</span>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateTimestamp() {
+      const ts = document.getElementById("timestamp");
+      const now = new Date();
+      ts.textContent = "Refreshed: " + now.toLocaleString();
+    }
+
+    document.getElementById("siteFilter").addEventListener("change", (e) => {
+      renderPulse(e.target.value);
+    });
+
+    document.getElementById("periodFilter").addEventListener("change", (e) => {
+      // In a real app, refetch with that period
+      alert("Would refresh dashboard for period: " + e.target.value);
+    });
+
+    // initial render
+    renderPulse("all");
+    updateTimestamp();
+  </script>
+</body>
+</html>
